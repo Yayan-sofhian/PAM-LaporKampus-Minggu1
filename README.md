@@ -8,8 +8,8 @@ Pada praktikum ini, saya belajar menggunakan Kotlin Multiplatform (KMP) dengan m
 
 - Nama: Yayan Sofhian
 - NIM: 124140203
-- Mata Kuliah: Pengembangan Aplikasi Mobile (PAM)
-- Kampus: Institut Teknologi Sumatera (ITERA)
+- Mata Kuliah: Pengembangan Aplikasi Mobile RA
+- Prodi: Teknik Infromatika
 
 ## Teknologi yang Digunakan
 
