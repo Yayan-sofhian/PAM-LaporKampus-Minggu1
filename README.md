@@ -107,7 +107,7 @@ Dari hasil pengujian tersebut, perubahan status laporan berhasil berjalan sesuai
 - **Yayan Sofhian:** Mengerjakan project mulai dari menulis dan mengatur kode, mencoba setiap fitur yang dipraktikkan, membuat model data laporan, sampai menjalankan pengujian aplikasi.
 - **ChatGPT:** Digunakan sebagai alat bantu untuk memahami materi, berdiskusi tentang kode, mencari solusi ketika mengalami kendala, dan membantu menyusun dokumentasi.
 
-## Penutup
+## Kesimpulan
 
 Dari praktikum yang sudah dikerjakan, saya mendapatkan banyak pengalaman baru dalam menggunakan Kotlin Multiplatform. Awalnya saya hanya mencoba mengubah tampilan aplikasi sederhana, kemudian mulai belajar bagaimana Coroutines, Flow, dan StateFlow bekerja.
 
