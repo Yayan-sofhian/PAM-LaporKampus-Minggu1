@@ -13,14 +13,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.example.laporkampus.model.Laporan
+import org.example.laporkampus.model.StatusLaporan
 
 // Layar utama: judul + daftar laporan + FAB "Buat laporan".
 // Mengikuti Modul 03 hal. 18.
 @Composable
 fun LayarUtama(semua: List<Laporan>) {
 
-    // Filter/urutan: laporan terbaru (id terbesar) tampil paling atas.
-    val terbaru = semua.sortedByDescending { it.id }
+    // Hanya laporan yang belum selesai, lalu diurutkan dari yang terbaru (id terbesar).
+    val tampil = semua
+        .filter { it.status != StatusLaporan.SELESAI }
+        .sortedByDescending { it.id }
 
     Scaffold(
         floatingActionButton = {
@@ -46,7 +49,7 @@ fun LayarUtama(semua: List<Laporan>) {
             )
 
             DaftarLaporan(
-                semua = terbaru,
+                semua = tampil,
                 onPilih = { },
                 modifier = Modifier.weight(1f)
             )
