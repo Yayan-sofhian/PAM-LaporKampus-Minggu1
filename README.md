@@ -102,6 +102,49 @@ Dari hasil pengujian tersebut, perubahan status laporan berhasil berjalan sesuai
 
 ---
 
+## Praktikum Pertemuan 5 — Navigasi Antar Layar
+
+Pada pertemuan kelima, saya mengganti cara berpindah layar. Sebelumnya perpindahan layar masih memakai `if` biasa, sehingga tombol Kembali langsung menutup aplikasi dan tidak ada tempat untuk membawa data seperti id laporan. Sekarang saya memakai Navigation Compose: `NavHost` sebagai peta semua layar, rute sebagai alamat tiap layar, dan `NavController` sebagai pengemudi yang mengingat riwayat layar (back stack).
+
+Saya membuat lima rute bertipe (diberi anotasi `@Serializable`) sesuai peta aplikasi LaporKampus:
+
+| Rute | Layar | Dibuka dari |
+|---|---|---|
+| `RuteBeranda` | Daftar laporan | Tab Beranda (layar pertama) |
+| `RuteDetail(id)` | Detail satu laporan | Ketuk kartu di daftar |
+| `RuteForm` | Tambah laporan | Tombol "+" di daftar |
+| `RuteAsisten` | Fitur AI (masih teks sementara) | Tab Asisten |
+| `RuteProfil` | Profil dan pengaturan (masih teks sementara) | Tab Profil |
+
+### Peta Navigasi
+
+```
+RuteBeranda ──(ketuk kartu, bawa id)──▶ RuteDetail(id)
+     │                                        ▲
+     │ (tombol "+")                           │ Detail memuat datanya sendiri
+     ▼                                        │ lewat DetailViewModel (Flow → StateFlow)
+  RuteForm ──────────────────────────────────┘
+     (kembali otomatis setelah laporan terkirim)
+
+Menu bawah:  [ Beranda ]   [ Asisten ]   [ Profil ]
+```
+
+Detail laporan hanya menerima **id**, bukan seluruh objek `Laporan`, lalu memuat datanya sendiri lewat `DetailViewModel`. Karena datanya dibaca dari `PenyimpananLaporan`, detail selalu menampilkan versi terbaru. Menu bawah di `pindahTab()` memakai tiga opsi bersama — `popUpTo` dengan `saveState`, `launchSingleTop`, dan `restoreState` — supaya perpindahan tab tidak menumpuk di back stack dan isi tab pulih saat dibuka lagi.
+
+### Tangkapan Layar Lima Layar
+
+| Beranda | Detail laporan | Form laporan |
+|---|---|---|
+| ![Beranda](screenshots/04_beranda.png) | ![Detail](screenshots/05_detail.png) | ![Form](screenshots/06_form.png) |
+
+| Asisten | Profil |
+|---|---|
+| ![Asisten](screenshots/07_asisten.png) | ![Profil](screenshots/08_profil.png) |
+
+Kelima layar di atas diambil langsung dari emulator Android setelah aplikasi dijalankan, dan semuanya dibuka lewat `NavHost` yang sama.
+
+---
+
 ## Pembagian Kerja dan Alat Bantu
 
 - **Yayan Sofhian:** Mengerjakan project mulai dari menulis dan mengatur kode, mencoba setiap fitur yang dipraktikkan, membuat model data laporan, sampai menjalankan pengujian aplikasi.
