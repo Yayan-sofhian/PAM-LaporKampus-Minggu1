@@ -10,8 +10,16 @@ data class FormLaporanUiState(
     val sedangMengirim: Boolean = false,
     val pesan: String? = null
 ) {
+    // Aturan bisnis Bagian 3 No.2: judul minimal 3 huruf (spasi tepi diabaikan).
+    val judulValid: Boolean
+        get() = judul.trim().length >= 3
+
     // Properti yang dihitung (bukan disimpan). Nilainya selalu ikut nilai lain,
-    // jadi mustahil tombol Kirim aktif padahal judul/lokasi masih kosong.
+    // jadi mustahil tombol Kirim aktif padahal judul belum valid atau lokasi kosong.
     val bisaKirim: Boolean
-        get() = judul.isNotBlank() && lokasi.isNotBlank() && !sedangMengirim
+        get() = judulValid && lokasi.isNotBlank() && !sedangMengirim
+
+    // Pesan galat muncul saat judul sudah mulai diisi tetapi belum memenuhi 3 huruf.
+    val pesanGalat: String?
+        get() = if (judul.isNotBlank() && !judulValid) "Judul minimal 3 huruf" else null
 }

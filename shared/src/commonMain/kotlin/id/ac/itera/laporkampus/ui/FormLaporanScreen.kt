@@ -41,6 +41,13 @@ fun FormLaporanScreen(
         )
 
         KolomTeks("Judul", state.judul, vm::ubahJudul)
+        state.pesanGalat?.let { galat ->
+            Text(
+                text = galat,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
         KolomTeks(
             "Deskripsi",
             state.deskripsi,
