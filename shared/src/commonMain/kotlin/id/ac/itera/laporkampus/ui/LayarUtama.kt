@@ -20,7 +20,8 @@ import org.example.laporkampus.model.StatusLaporan
 @Composable
 fun LayarUtama(
     semua: List<Laporan>,
-    onBuatLaporan: () -> Unit = {}
+    onBuatLaporan: () -> Unit = {},
+    bukaDetail: (Int) -> Unit = {}
 ) {
 
     // Hanya laporan yang belum selesai, lalu diurutkan dari yang terbaru (id terbesar).
@@ -53,7 +54,7 @@ fun LayarUtama(
 
             DaftarLaporan(
                 semua = tampil,
-                onPilih = { },
+                onPilih = { laporan -> bukaDetail(laporan.id) },
                 modifier = Modifier.weight(1f)
             )
         }

@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -18,12 +19,22 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 // Modul 04, Langkah 10: layar yang membaca ViewModel.
 // Layar ini hanya menampilkan uiState dan meneruskan aksi pengguna.
 // KolomTeks yang sama dipakai untuk judul, deskripsi, dan lokasi tanpa diubah.
+//
+// Modul 05, Langkah 3: ditambah parameter selesai. Setelah laporan terkirim,
+// layar otomatis kembali ke daftar tanpa perlu menekan tombol apa pun.
 @Composable
 fun FormLaporanScreen(
-    onLihatDaftar: () -> Unit = {},
+    selesai: () -> Unit,
     vm: FormLaporanViewModel = viewModel { FormLaporanViewModel() }
 ) {
     val state by vm.uiState.collectAsState()
+
+    // Efek samping di tempat aman: LaunchedEffect dijalankan sekali, lalu
+    // diulang setiap kali nilai kuncinya (state.pesan) berubah. Begitu pesan
+    // "Laporan terkirim" muncul, kita panggil selesai() untuk kembali.
+    LaunchedEffect(state.pesan) {
+        if (state.pesan != null) selesai()
+    }
 
     Column(
         modifier = Modifier
@@ -31,8 +42,8 @@ fun FormLaporanScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(onClick = onLihatDaftar) {
-            Text("Lihat daftar")
+        TextButton(onClick = selesai) {
+            Text("Kembali")
         }
 
         Text(
