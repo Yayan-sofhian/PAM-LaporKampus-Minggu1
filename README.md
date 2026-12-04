@@ -1,35 +1,36 @@
-This is a Kotlin Multiplatform project targeting Android, iOS, Desktop (JVM).
+# LaporKampus
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+LaporKampus merupakan project yang saya buat untuk memenuhi tugas Praktikum Pengembangan Aplikasi Mobile (PAM) Minggu 1 di Institut Teknologi Sumatera (ITERA).
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+Pada praktikum ini, saya belajar menggunakan Kotlin Multiplatform (KMP) dengan mengubah tampilan Hello World bawaan menjadi tampilan sederhana yang berisi nama, NIM, dan informasi platform tempat aplikasi dijalankan.
 
-### Running the apps
+## Identitas
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+- Nama: Yayan Sofhian
+- NIM: 124140203
+- Mata Kuliah: Pengembangan Aplikasi Mobile RA
+- Prodi: Teknik Infromatika
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- Desktop app:
-  - Hot reload: `./gradlew :desktopApp:hotRun --auto`
-  - Standard run: `./gradlew :desktopApp:run`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+## Teknologi yang Digunakan
 
-### Running tests
+- Kotlin
+- Kotlin Multiplatform (KMP)
+- Compose Multiplatform
+- Android Studio
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+## Platform yang Digunakan
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- Desktop tests: `./gradlew :shared:jvmTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+Project ini memiliki tiga target platform, yaitu Android, Desktop, dan iOS.
 
----
+Untuk pengujian pada praktikum minggu pertama, aplikasi berhasil dijalankan di Android dan Desktop. Sementara itu, platform iOS belum diuji karena membutuhkan macOS dan Xcode.
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+## Hasil Praktikum
+
+Beberapa hal yang sudah dikerjakan dalam praktikum ini:
+
+- Mengubah tampilan Hello World menjadi sapaan "Halo, Yayan Sofhian!"
+- Menambahkan NIM 124140203 pada tampilan aplikasi.
+- Menampilkan nama dan versi platform tempat aplikasi dijalankan.
+- Menggunakan `expect` dan `actual` untuk mendapatkan informasi platform sesuai target masing-masing.
+
+Project ini menjadi langkah awal saya dalam mempelajari pengembangan aplikasi mobile menggunakan Kotlin Multiplatform.
