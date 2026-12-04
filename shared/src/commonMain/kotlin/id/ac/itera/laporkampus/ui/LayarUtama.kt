@@ -18,7 +18,10 @@ import org.example.laporkampus.model.StatusLaporan
 // Layar utama: judul + daftar laporan + FAB "Buat laporan".
 // Mengikuti Modul 03 hal. 18.
 @Composable
-fun LayarUtama(semua: List<Laporan>) {
+fun LayarUtama(
+    semua: List<Laporan>,
+    onBuatLaporan: () -> Unit = {}
+) {
 
     // Hanya laporan yang belum selesai, lalu diurutkan dari yang terbaru (id terbesar).
     val tampil = semua
@@ -30,7 +33,7 @@ fun LayarUtama(semua: List<Laporan>) {
             // Catatan: Icons.Default.Add butuh library material-icons yang sudah tidak
             // dipublikasikan untuk Compose versi ini, jadi dipakai teks "+".
             FloatingActionButton(
-                onClick = { /* aksi tambah data, materi Modul 5 */ },
+                onClick = onBuatLaporan,
                 modifier = Modifier.semantics { contentDescription = "Buat laporan" }
             ) {
                 Text(text = "+", fontSize = 24.sp)
