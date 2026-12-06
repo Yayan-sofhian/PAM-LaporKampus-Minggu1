@@ -14,7 +14,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 
 // Modul 04, Langkah 10: layar yang membaca ViewModel.
 // Layar ini hanya menampilkan uiState dan meneruskan aksi pengguna.
@@ -22,18 +21,21 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 //
 // Modul 05, Langkah 3: ditambah parameter selesai. Setelah laporan terkirim,
 // layar otomatis kembali ke daftar tanpa perlu menekan tombol apa pun.
+//
+// Modul 06: ViewModel kini menerima sumber (server), jadi dibuat di App lalu
+// dikirim ke layar lewat parameter vm. Karena itu parameter default dihapus.
 @Composable
 fun FormLaporanScreen(
     selesai: () -> Unit,
-    vm: FormLaporanViewModel = viewModel { FormLaporanViewModel() }
+    vm: FormLaporanViewModel
 ) {
     val state by vm.uiState.collectAsState()
 
-    // Efek samping di tempat aman: LaunchedEffect dijalankan sekali, lalu
-    // diulang setiap kali nilai kuncinya (state.pesan) berubah. Begitu pesan
-    // "Laporan terkirim" muncul, kita panggil selesai() untuk kembali.
-    LaunchedEffect(state.pesan) {
-        if (state.pesan != null) selesai()
+    // Modul 06: pemicu kembali ke daftar adalah terkirim, BUKAN pesan. Pesan
+    // sekarang juga diisi saat gagal, jadi memakai pesan sebagai pemicu akan
+    // membuat form ikut menutup padahal laporan gagal terkirim.
+    LaunchedEffect(state.terkirim) {
+        if (state.terkirim) selesai()
     }
 
     Column(

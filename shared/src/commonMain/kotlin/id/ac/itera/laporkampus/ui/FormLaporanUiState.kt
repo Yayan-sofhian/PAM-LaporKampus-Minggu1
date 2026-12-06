@@ -8,7 +8,11 @@ data class FormLaporanUiState(
     val deskripsi: String = "",
     val lokasi: String = "",
     val sedangMengirim: Boolean = false,
-    val pesan: String? = null
+    val pesan: String? = null,
+    // Modul 6: terkirim khusus menandai keberhasilan. pesan dipakai untuk
+    // keberhasilan DAN kegagalan, jadi tidak bisa lagi dijadikan pemicu
+    // kembali ke daftar (kalau gagal, kita tetap di form).
+    val terkirim: Boolean = false
 ) {
     // Aturan bisnis Bagian 3 No.2: judul minimal 3 huruf (spasi tepi diabaikan).
     val judulValid: Boolean

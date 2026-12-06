@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.example.laporkampus.model.StatusLaporan
@@ -14,6 +15,10 @@ import org.example.laporkampus.model.label
 
 // Label status laporan, gayanya mengikuti Modul 03 (bentuk pil, warna lembut).
 // Disesuaikan dengan 4 varian StatusLaporan milik project ini.
+//
+// Catatan Modul 6: status "Ditolak" membawa alasan yang bisa panjang, jadi
+// teks dibatasi dua baris dengan ellipsis supaya label tidak mendorong judul
+// laporan keluar layar saat datanya datang dari server.
 @Composable
 fun LabelStatus(status: StatusLaporan, modifier: Modifier = Modifier) {
 
@@ -27,6 +32,8 @@ fun LabelStatus(status: StatusLaporan, modifier: Modifier = Modifier) {
     Text(
         text = teks,
         fontSize = 12.sp,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
         color = Color(0xFF3C3C3C), // teks gelap supaya terbaca di latar pastel
         modifier = modifier
             .background(warna, RoundedCornerShape(50))

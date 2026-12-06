@@ -19,6 +19,9 @@ Project ini dibuat menggunakan Kotlin Multiplatform (KMP) dan Compose Multiplatf
 - Compose Multiplatform
 - Kotlin Coroutines
 - Flow dan StateFlow
+- Ktor Client (REST API)
+- kotlinx.serialization (JSON)
+- Mock API lokal (Python)
 - Android Studio
 
 ## Platform
@@ -142,6 +145,70 @@ Detail laporan hanya menerima **id**, bukan seluruh objek `Laporan`, lalu memuat
 | ![Asisten](screenshots/07_asisten.png) | ![Profil](screenshots/08_profil.png) |
 
 Kelima layar di atas diambil langsung dari emulator Android setelah aplikasi dijalankan, dan semuanya dibuka lewat `NavHost` yang sama.
+
+---
+
+## Praktikum Pertemuan 6 — Networking REST API dengan Ktor
+
+Pada pertemuan keenam, saya belajar menghubungkan aplikasi ke server lewat REST API. Kalau sebelumnya data laporan hanya disimpan di dalam aplikasi (data contoh atau `PenyimpananLaporan`), sekarang daftar laporan benar-benar diambil dari server melalui HTTP, lalu diubah dari JSON menjadi objek Kotlin.
+
+### 1. Menyiapkan Mock API Sendiri
+
+Modul menyarankan untuk memakai mock API buatan sendiri kalau belum punya server kelompok. Karena itu saya membuat server kecil di folder `mock-api/` memakai Python dengan library bawaan saja, jadi tidak perlu instalasi tambahan. Cara menjalankannya:
+
+```bash
+cd mock-api
+python server.py
+```
+
+Server berjalan di `http://localhost:8080` dengan tiga endpoint:
+
+| Method | Endpoint | Kegunaan |
+|---|---|---|
+| GET | `/laporan` | Mengambil semua laporan |
+| GET | `/laporan/<id>` | Mengambil satu laporan (404 kalau tidak ada) |
+| POST | `/laporan` | Menyimpan laporan baru |
+
+Data awalnya ada 8 laporan dan disimpan di `laporan.json`. Setiap permintaan sengaja ditunda sekitar 1,5 detik supaya keadaan "Memuat" terlihat. Kalau server dimatikan, aplikasi akan masuk ke keadaan "Gagal".
+
+### 2. Bagian-Bagian Kode Networking
+
+Saya memisahkan kode networking ke beberapa file supaya tanggung jawabnya jelas:
+
+- `data/LaporanDto.kt` — bentuk data persis seperti JSON dari server (`judul`, `lokasi`, `status`, dan sebagainya), ditambah fungsi `keLaporan()` untuk mengubahnya menjadi `Laporan` milik aplikasi.
+- `data/Jaringan.kt` — fungsi `buatClient()` yang membuat satu `HttpClient` dengan `ContentNegotiation` + `json()` dan `HttpTimeout` 10 detik.
+- `data/LaporanApi.kt` — pemanggilan HTTP murni (`get` dan `post`) ke `BASE_URL`.
+- `data/Pesan.kt` — menerjemahkan exception menjadi kalimat yang mudah dimengerti pengguna.
+- `data/Sumber.kt` — interface `Sumber<T>` yang sudah ada sejak pertemuan sebelumnya, sekarang ditambah `semua()` dan `kirim()`.
+- `data/SumberLaporanJaringan.kt` — mewujudkan `Sumber<Laporan>` dengan mengambil data dari server.
+
+Satu `HttpClient` dibuat sekali di `App.kt` lalu dipakai bersama oleh semua layar. Untuk berpindah dari data palsu ke data server, saya cukup mengganti satu baris sumber data.
+
+### 3. Tiga Keadaan Layar Daftar
+
+Layar daftar sekarang punya tiga keadaan yang ditulis sebagai `sealed interface DaftarUiState`:
+
+- `Memuat` — sedang mengambil data, ditampilkan `CircularProgressIndicator`.
+- `Berhasil(laporan)` — data diterima, ditampilkan daftar laporan.
+- `Gagal(pesan)` — terjadi kesalahan, ditampilkan pesan dan tombol **Coba lagi**.
+
+`DaftarViewModel` memanggil `muat()` sekali saat dibuat, lalu bisa dipanggil lagi oleh tombol "Coba lagi". Di dalamnya ada `try-catch`, dan `CancellationException` tetap dilempar ulang supaya pembatalan coroutine tidak tertelan.
+
+### 4. Form dan Detail Ikut Terhubung ke Server
+
+Form laporan sekarang benar-benar mengirim data lewat `POST /laporan` (bukan `delay` tiruan seperti sebelumnya). Kalau berhasil, form otomatis kembali ke daftar. Kalau gagal, isi form tetap ada dan muncul pesan kesalahan, jadi saya tidak perlu mengetik ulang. Layar detail juga mengambil satu laporan berdasarkan id-nya dari server.
+
+### 5. Hasil Pengujian
+
+Saya menjalankan aplikasi di target Desktop dan mengambil tangkapan layar untuk ketiga keadaan:
+
+| Memuat | Berhasil | Gagal |
+|---|---|---|
+| ![Memuat](screenshots/09_memuat.png) | ![Berhasil](screenshots/10_berhasil.png) | ![Gagal](screenshots/11_gagal.png) |
+
+Keadaan **Gagal** saya munculkan dengan mematikan server (`Ctrl+C`), lalu menekan **Coba lagi** di aplikasi. Setelah server dijalankan lagi dan tombol ditekan, daftar kembali tampil. Dengan begitu, ketiga keadaan benar-benar sudah saya coba, bukan hanya ditulis di kode.
+
+> Catatan: di Android emulator, alamat server diganti menjadi `http://10.0.2.2:8080` karena `10.0.2.2` adalah localhost yang dilihat dari dalam emulator. Izin `INTERNET` juga sudah ditambahkan di `AndroidManifest.xml`.
 
 ---
 

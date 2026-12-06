@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "judul": "Proyektor mati",
+    "deskripsi": "Proyektor di ruang kelas tidak menyala sejak pagi",
+    "lokasi": "GKU 1 R201",
+    "status": "Menunggu",
+    "petugas": null,
+    "catatan": null
+  },
+  {
+    "id": 2,
+    "judul": "AC tidak dingin",
+    "deskripsi": "AC menyala tetapi tidak dingin, ruangan jadi panas",
+    "lokasi": "GKU 2 R305",
+    "status": "Diproses",
+    "petugas": "Pak Joko",
+    "catatan": null
+  },
+  {
+    "id": 3,
+    "judul": "Keran wastafel bocor",
+    "deskripsi": "Air terus menetes sampai lantai basah",
+    "lokasi": "Perpustakaan",
+    "status": "Selesai",
+    "petugas": "Bu Sari",
+    "catatan": "Paking diganti, sudah normal"
+  },
+  {
+    "id": 4,
+    "judul": "Lampu kelas putus",
+    "deskripsi": "Lampu baris depan mati semua",
+    "lokasi": "Lab R202",
+    "status": "Menunggu",
+    "petugas": null,
+    "catatan": null
+  },
+  {
+    "id": 5,
+    "judul": "Kursi rusak",
+    "deskripsi": "Sandaran kursi patah dan berbahaya",
+    "lokasi": "GKU 1 R105",
+    "status": "Diproses",
+    "petugas": "Pak Anto",
+    "catatan": null
+  },
+  {
+    "id": 6,
+    "judul": "Pintu kelas macet",
+    "deskripsi": "Pintu sulit ditutup, engsel lepas",
+    "lokasi": "Lab R103",
+    "status": "Selesai",
+    "petugas": "Pak Anto",
+    "catatan": "Engsel sudah diperbaiki"
+  },
+  {
+    "id": 7,
+    "judul": "Wifi lambat",
+    "deskripsi": "Koneksi sering terputus di lantai dua",
+    "lokasi": "Gedung A Lobi",
+    "status": "Menunggu",
+    "petugas": null,
+    "catatan": null
+  },
+  {
+    "id": 8,
+    "judul": "Stop kontak gosong",
+    "deskripsi": "Stop kontak menghitam dan bau terbakar",
+    "lokasi": "GKU 2 R201",
+    "status": "Ditolak",
+    "petugas": null,
+    "catatan": "Duplikat laporan, sudah ditangani teknisi"
+  }
+]
