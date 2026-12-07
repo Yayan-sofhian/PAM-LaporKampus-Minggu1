@@ -4,6 +4,8 @@
     <!-- Modul 6: izin internet supaya aplikasi bisa memanggil REST API.
          Tanpa baris ini, Android melempar SecurityException. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Modul 8: izin kamera untuk mengambil foto bukti kerusakan -->
+    <uses-permission android:name="android.permission.CAMERA" />
 
     <application
         android:allowBackup="true"

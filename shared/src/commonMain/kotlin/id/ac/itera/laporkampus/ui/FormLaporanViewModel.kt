@@ -55,6 +55,10 @@ class FormLaporanViewModel(
     fun ubahLokasi(teks: String) =
         _uiState.update { it.copy(lokasi = teks) }
 
+    fun lampirkanFoto(data: ByteArray?) {
+        if (data != null) _uiState.update { it.copy(foto = data) }
+    }
+
     // Validasi sebelum kirim. Tombol Kirim sudah dinonaktifkan lewat bisaKirim,
     // tetapi pengaman kedua ini tetap dipertahankan.
     fun kirim() {
@@ -81,11 +85,12 @@ class FormLaporanViewModel(
 
 // Modul 6: mengubah isi form menjadi Laporan. id diisi 0 karena id aslinya
 // dibuat oleh server.
+@OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
 fun FormLaporanUiState.keLaporan() = Laporan(
     id = 0,
     judul = judul,
     deskripsi = deskripsi,
     lokasi = lokasi,
-    foto = null,
+    foto = foto?.let { kotlin.io.encoding.Base64.Default.encode(it) },
     status = StatusLaporan.MENUNGGU
 )

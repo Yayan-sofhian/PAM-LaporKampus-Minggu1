@@ -12,7 +12,9 @@ data class FormLaporanUiState(
     // Modul 6: terkirim khusus menandai keberhasilan. pesan dipakai untuk
     // keberhasilan DAN kegagalan, jadi tidak bisa lagi dijadikan pemicu
     // kembali ke daftar (kalau gagal, kita tetap di form).
-    val terkirim: Boolean = false
+    val terkirim: Boolean = false,
+    // Modul 8: foto bukti laporan
+    val foto: ByteArray? = null
 ) {
     // Aturan bisnis Bagian 3 No.2: judul minimal 3 huruf (spasi tepi diabaikan).
     val judulValid: Boolean

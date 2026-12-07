@@ -14,6 +14,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import id.ac.itera.laporkampus.platform.rememberAmbilFoto
 
 // Modul 04, Langkah 10: layar yang membaca ViewModel.
 // Layar ini hanya menampilkan uiState dan meneruskan aksi pengguna.
@@ -68,6 +69,14 @@ fun FormLaporanScreen(
             singleLine = false
         )
         KolomTeks("Lokasi", state.lokasi, vm::ubahLokasi)
+
+        val ambilFoto = rememberAmbilFoto { vm.lampirkanFoto(it) }
+        Button(onClick = ambilFoto) {
+            Text("Ambil foto bukti")
+        }
+        state.foto?.let {
+            Text("Foto terlampir, ${it.size / 1024} KB")
+        }
 
         Button(
             onClick = vm::kirim,
