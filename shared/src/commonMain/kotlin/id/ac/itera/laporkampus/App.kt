@@ -32,8 +32,11 @@ import id.ac.itera.laporkampus.ui.DetailViewModel
 import id.ac.itera.laporkampus.ui.FormLaporanScreen
 import id.ac.itera.laporkampus.ui.FormLaporanViewModel
 import id.ac.itera.laporkampus.ui.LayarDetail
-import id.ac.itera.laporkampus.ui.LayarEksperimenState
-import id.ac.itera.laporkampus.ui.LayarSementara
+import id.ac.itera.laporkampus.ai.AsistenPalsu
+import id.ac.itera.laporkampus.ai.AsistenGemini
+import id.ac.itera.laporkampus.ui.AsistenScreen
+import id.ac.itera.laporkampus.ui.AsistenViewModel
+import id.ac.itera.laporkampus.ui.ProfilScreen
 import org.example.laporkampus.data.DriverFactory
 import org.example.laporkampus.data.LaporanApi
 import org.example.laporkampus.data.SumberLaporanOffline
@@ -55,14 +58,11 @@ private const val TAMPILKAN_EKSPERIMEN = false
 @Composable
 fun App(driverFactory: DriverFactory) {
     MaterialTheme {
-        if (TAMPILKAN_EKSPERIMEN) {
-            LayarEksperimenState()
-        } else {
-            val db = remember { LaporKampusDb(driverFactory.createDriver()) }
-            val sumber = remember {
-                SumberLaporanOffline(db, LaporanApi(buatClient()))
-            }
-            val nav = rememberNavController()
+        val db = remember { LaporKampusDb(driverFactory.createDriver()) }
+        val sumber = remember {
+            SumberLaporanOffline(db, LaporanApi(buatClient()))
+        }
+        val nav = rememberNavController()
 
             Scaffold(
                 bottomBar = {
@@ -105,15 +105,16 @@ fun App(driverFactory: DriverFactory) {
                         FormLaporanScreen(selesai = { nav.popBackStack() }, vm = vm)
                     }
 
-                    // Dua rute sementara, cukup teks, yang penting sambungannya ada.
+                    // Modul 09: Asisten AI dengan AsistenPalsu atau AsistenGemini
                     composable<RuteAsisten> {
-                        LayarSementara("Asisten AI", kembali = { nav.popBackStack() })
+                        val asisten = remember { AsistenPalsu() }
+                        val vm = viewModel { AsistenViewModel(asisten) }
+                        AsistenScreen(vm = vm)
                     }
                     composable<RuteProfil> {
-                        LayarSementara("Profil", kembali = { nav.popBackStack() })
+                        ProfilScreen()
                     }
                 }
             }
         }
     }
-}
