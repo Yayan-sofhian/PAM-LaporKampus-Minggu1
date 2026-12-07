@@ -2,9 +2,12 @@ package id.ac.itera.laporkampus.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import id.ac.itera.laporkampus.db.DrafQueries
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.example.laporkampus.data.Sumber
@@ -12,17 +15,36 @@ import org.example.laporkampus.data.pesanUntuk
 import org.example.laporkampus.model.Laporan
 import org.example.laporkampus.model.StatusLaporan
 
-// Modul 4, Langkah 9 + Modul 6, Langkah 10.
-// _uiState private (hanya ViewModel yang boleh mengubah), uiState publik dan
-// hanya bisa dibaca layar. Perubahan memakai update { it.copy(...) } supaya
-// objek lama tidak diubah langsung.
-//
-// Modul 6: form akhirnya mengirim ke sumber (server), menggantikan delay(800).
-// ViewModel menerima sumber lewat constructor, sama seperti DaftarViewModel.
-class FormLaporanViewModel(private val sumber: Sumber<Laporan>) : ViewModel() {
+// Modul 4 (state) + Modul 6 (kirim ke server) + Modul 7 (draf offline).
+// _uiState private (hanya ViewModel yang mengubah), uiState publik dan hanya
+// bisa dibaca layar. Perubahan memakai update { it.copy(...) }.
+@OptIn(FlowPreview::class)
+class FormLaporanViewModel(
+    private val sumber: Sumber<Laporan>,
+    private val q: DrafQueries
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FormLaporanUiState())
     val uiState = _uiState.asStateFlow()
+
+    init {
+        // Modul 7, Langkah 10: draf lama dibaca dan dikembalikan ke form.
+        q.ambilDraf().executeAsOneOrNull()?.let { d ->
+            _uiState.update {
+                it.copy(judul = d.judul, deskripsi = d.deskripsi, lokasi = d.lokasi)
+            }
+        }
+
+        // Setiap perubahan disimpan otomatis ke tabel Draf, ditunda 500 ms
+        // (debounce) supaya database tidak ditulis di setiap huruf.
+        viewModelScope.launch {
+            _uiState.debounce(500).collect { s ->
+                if (!s.terkirim) {
+                    q.simpanDraf(s.judul, s.deskripsi, s.lokasi)
+                }
+            }
+        }
+    }
 
     fun ubahJudul(teks: String) =
         _uiState.update { it.copy(judul = teks.take(40)) }
@@ -44,14 +66,13 @@ class FormLaporanViewModel(private val sumber: Sumber<Laporan>) : ViewModel() {
 
             _uiState.value = try {
                 sumber.kirim(s.keLaporan())
-                // Berhasil: form dikosongkan, terkirim = true memicu kembali ke daftar.
+                // Berhasil: draf dihapus, form dikosongkan, terkirim memicu kembali.
+                q.hapusDraf()
                 FormLaporanUiState(pesan = "Laporan terkirim", terkirim = true)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // Gagal: isi form TIDAK dikosongkan, pengguna cukup menekan Kirim
-                // lagi tanpa mengetik ulang. pesan dipakai untuk kegagalan (bukan
-                // pemicu kembali), karena terkirim tetap false.
+                // Gagal: isi form TIDAK dikosongkan dan draf tetap tersimpan.
                 s.copy(sedangMengirim = false, pesan = pesanUntuk(e))
             }
         }

@@ -4,34 +4,39 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.example.laporkampus.data.Sumber
-import org.example.laporkampus.data.pesanUntuk
+import org.example.laporkampus.data.SumberLaporanOffline
 import org.example.laporkampus.model.Laporan
 
-// Modul 6, Langkah 10: ViewModel yang memuat daftar dari sumber (server).
-// muat() dipanggil sekali di blok init (saat ViewModel dibuat), lalu dipanggil
-// lagi oleh tombol "Coba lagi". Setiap kali dipanggil, keadaan kembali ke Memuat
-// dulu, sehingga pengguna tahu tombolnya bekerja.
-class DaftarViewModel(private val sumber: Sumber<Laporan>) : ViewModel() {
+// Modul 7, Langkah 9: daftar SELALU dibaca dari database (lewat Flow), bukan
+// langsung dari jaringan. Kegagalan jaringan tidak lagi menggantikan daftar;
+// ia hanya menjadi pesan kecil di atas daftar.
+class DaftarViewModel(private val sumber: SumberLaporanOffline) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<DaftarUiState>(DaftarUiState.Memuat)
-    val uiState = _uiState.asStateFlow()
+    val laporan: StateFlow<List<Laporan>> = sumber.pantauSemua()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    init { muat() }
+    private val _pesan = MutableStateFlow<String?>(null)
+    val pesan = _pesan.asStateFlow()
 
-    fun muat() {
+    // Segarkan sekali saat ViewModel dibuat (layar dibuka).
+    init { segarkan() }
+
+    // Dipanggil juga oleh tombol "Coba lagi". Kalau berhasil pesan jadi null,
+    // kalau gagal muncul pesan Offline dan daftar terakhir tetap tampil.
+    fun segarkan() {
         viewModelScope.launch {
-            _uiState.value = DaftarUiState.Memuat
-            _uiState.value = try {
-                DaftarUiState.Berhasil(sumber.semua())
+            _pesan.value = try {
+                sumber.segarkan()
+                null
             } catch (e: CancellationException) {
-                // Pembatalan coroutine tetap dilempar ulang (Modul 2),
-                // supaya tidak tertelan catch di bawah.
                 throw e
             } catch (e: Exception) {
-                DaftarUiState.Gagal(pesanUntuk(e))
+                "Offline. Menampilkan data terakhir."
             }
         }
     }

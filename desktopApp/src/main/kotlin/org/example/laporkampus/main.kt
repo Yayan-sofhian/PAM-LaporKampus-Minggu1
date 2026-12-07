@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import org.example.laporkampus.data.DriverFactory
 
 fun main() = application {
     Window(
@@ -14,6 +15,7 @@ fun main() = application {
         // dan mudah dibandingkan dengan tangkapan layar sebelumnya.
         state = rememberWindowState(size = DpSize(420.dp, 880.dp))
     ) {
-        App()
+        // Modul 7: di desktop, DriverFactory tidak butuh Context.
+        App(DriverFactory())
     }
 }

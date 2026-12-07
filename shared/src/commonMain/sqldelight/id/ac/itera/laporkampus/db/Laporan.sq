@@ -1,0 +1,31 @@
+-- Modul 7, Langkah 4: tabel dan query ditulis sebagai SQL biasa di berkas .sq.
+-- SQLDelight akan membuatkan data class LaporanEntity dan kelas LaporanQueries.
+--
+-- id di sini sama dengan id dari server, jadi TIDAK memakai AUTOINCREMENT.
+-- status disimpan sebagai teks, sama seperti di LaporanDto (Modul 6).
+CREATE TABLE LaporanEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    judul TEXT NOT NULL,
+    deskripsi TEXT NOT NULL,
+    lokasi TEXT NOT NULL,
+    status TEXT NOT NULL,
+    catatan TEXT,
+    foto TEXT
+);
+
+-- semua: daftar laporan, terbaru di atas.
+semua:
+SELECT * FROM LaporanEntity ORDER BY id DESC;
+
+-- byId: satu laporan berdasarkan id (dipakai layar detail).
+byId:
+SELECT * FROM LaporanEntity WHERE id = ?;
+
+-- simpan: tambah baris baru, atau timpa kalau id sudah ada.
+simpan:
+INSERT OR REPLACE INTO LaporanEntity(id, judul, deskripsi, lokasi, status, catatan, foto)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+-- hapusSemua: dikosongkan dulu sebelum menulis ulang hasil segarkan dari server.
+hapusSemua:
+DELETE FROM LaporanEntity;

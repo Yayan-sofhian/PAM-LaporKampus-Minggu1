@@ -18,6 +18,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import id.ac.itera.laporkampus.db.LaporKampusDb
 import id.ac.itera.laporkampus.nav.RuteAsisten
 import id.ac.itera.laporkampus.nav.RuteBeranda
 import id.ac.itera.laporkampus.nav.RuteDetail
@@ -33,11 +34,10 @@ import id.ac.itera.laporkampus.ui.FormLaporanViewModel
 import id.ac.itera.laporkampus.ui.LayarDetail
 import id.ac.itera.laporkampus.ui.LayarEksperimenState
 import id.ac.itera.laporkampus.ui.LayarSementara
+import org.example.laporkampus.data.DriverFactory
 import org.example.laporkampus.data.LaporanApi
-import org.example.laporkampus.data.Sumber
-import org.example.laporkampus.data.SumberLaporanJaringan
+import org.example.laporkampus.data.SumberLaporanOffline
 import org.example.laporkampus.data.buatClient
-import org.example.laporkampus.model.Laporan
 
 // SEMENTARA (eksperimen Bagian 1, Modul 04 Langkah 1-4):
 // true  -> menampilkan layar eksperimen state
@@ -45,21 +45,22 @@ import org.example.laporkampus.model.Laporan
 private const val TAMPILKAN_EKSPERIMEN = false
 
 // Modul 05: NavHost adalah "peta" semua rute, dan Scaffold dengan NavigationBar
-// jadi menu bawah. Daftar, Detail, dan Form dijembatani oleh NavController;
-// layar sendiri tidak kenal NavController, mereka hanya menerima lambda.
+// jadi menu bawah.
 //
 // Modul 06: sumber data dibuat satu kali di tingkat aplikasi, lalu diberikan
-// ke setiap ViewModel. Inilah "mengganti sumber hanya dengan satu baris".
+// ke setiap ViewModel.
+//
+// Modul 07: database dibuat satu kali di sini, lalu dipakai oleh sumber offline.
+// DriverFactory dikirim dari platform (Android butuh Context, desktop/iOS tidak).
 @Composable
-fun App() {
+fun App(driverFactory: DriverFactory) {
     MaterialTheme {
         if (TAMPILKAN_EKSPERIMEN) {
             LayarEksperimenState()
         } else {
-            // Sumber jaringan dari server (mock API). Untuk memakai data palsu,
-            // cukup ganti satu baris ini menjadi SumberLaporanPalsu().
-            val sumber: Sumber<Laporan> = remember {
-                SumberLaporanJaringan(LaporanApi(buatClient()))
+            val db = remember { LaporKampusDb(driverFactory.createDriver()) }
+            val sumber = remember {
+                SumberLaporanOffline(db, LaporanApi(buatClient()))
             }
             val nav = rememberNavController()
 
@@ -100,7 +101,7 @@ fun App() {
                     }
 
                     composable<RuteForm> {
-                        val vm = viewModel { FormLaporanViewModel(sumber) }
+                        val vm = viewModel { FormLaporanViewModel(sumber, db.drafQueries) }
                         FormLaporanScreen(selesai = { nav.popBackStack() }, vm = vm)
                     }
 

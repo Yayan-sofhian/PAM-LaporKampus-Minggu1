@@ -21,6 +21,7 @@ Project ini dibuat menggunakan Kotlin Multiplatform (KMP) dan Compose Multiplatf
 - Flow dan StateFlow
 - Ktor Client (REST API)
 - kotlinx.serialization (JSON)
+- SQLDelight (database lokal)
 - Mock API lokal (Python)
 - Android Studio
 
@@ -112,7 +113,7 @@ Pada pertemuan kelima, saya mengganti cara berpindah layar. Sebelumnya perpindah
 Saya membuat lima rute bertipe (diberi anotasi `@Serializable`) sesuai peta aplikasi LaporKampus:
 
 | Rute | Layar | Dibuka dari |
-|---|---|---|
+| --- | --- | --- |
 | `RuteBeranda` | Daftar laporan | Tab Beranda (layar pertama) |
 | `RuteDetail(id)` | Detail satu laporan | Ketuk kartu di daftar |
 | `RuteForm` | Tambah laporan | Tombol "+" di daftar |
@@ -137,11 +138,11 @@ Detail laporan hanya menerima **id**, bukan seluruh objek `Laporan`, lalu memuat
 ### Tangkapan Layar Lima Layar
 
 | Beranda | Detail laporan | Form laporan |
-|---|---|---|
+| --- | --- | --- |
 | ![Beranda](screenshots/04_beranda.png) | ![Detail](screenshots/05_detail.png) | ![Form](screenshots/06_form.png) |
 
 | Asisten | Profil |
-|---|---|
+| --- | --- |
 | ![Asisten](screenshots/07_asisten.png) | ![Profil](screenshots/08_profil.png) |
 
 Kelima layar di atas diambil langsung dari emulator Android setelah aplikasi dijalankan, dan semuanya dibuka lewat `NavHost` yang sama.
@@ -164,7 +165,7 @@ python server.py
 Server berjalan di `http://localhost:8080` dengan tiga endpoint:
 
 | Method | Endpoint | Kegunaan |
-|---|---|---|
+| --- | --- | --- |
 | GET | `/laporan` | Mengambil semua laporan |
 | GET | `/laporan/<id>` | Mengambil satu laporan (404 kalau tidak ada) |
 | POST | `/laporan` | Menyimpan laporan baru |
@@ -203,12 +204,128 @@ Form laporan sekarang benar-benar mengirim data lewat `POST /laporan` (bukan `de
 Saya menjalankan aplikasi di target Desktop dan mengambil tangkapan layar untuk ketiga keadaan:
 
 | Memuat | Berhasil | Gagal |
-|---|---|---|
+| --- | --- | --- |
 | ![Memuat](screenshots/09_memuat.png) | ![Berhasil](screenshots/10_berhasil.png) | ![Gagal](screenshots/11_gagal.png) |
 
 Keadaan **Gagal** saya munculkan dengan mematikan server (`Ctrl+C`), lalu menekan **Coba lagi** di aplikasi. Setelah server dijalankan lagi dan tombol ditekan, daftar kembali tampil. Dengan begitu, ketiga keadaan benar-benar sudah saya coba, bukan hanya ditulis di kode.
 
 > Catatan: di Android emulator, alamat server diganti menjadi `http://10.0.2.2:8080` karena `10.0.2.2` adalah localhost yang dilihat dari dalam emulator. Izin `INTERNET` juga sudah ditambahkan di `AndroidManifest.xml`.
+
+---
+
+## Praktikum Pertemuan 7 — Penyimpanan Lokal dan Offline-first
+
+Pada pertemuan keenam, aplikasi sudah mengambil data dari server. Masalahnya, begitu internet mati, daftar laporan langsung hilang dan yang tampil hanya pesan gagal. Draf yang sedang saya tulis di form juga ikut hilang saat aplikasi ditutup. Di pertemuan ketujuh ini saya menyimpan data di perangkat supaya aplikasi tetap berguna walau sinyal sedang buruk.
+
+### 1. Tiga Tempat Menyimpan di Perangkat
+
+| Tempat | Cocok untuk | Contoh di LaporKampus |
+| --- | --- | --- |
+| Preferensi (key-value) | Beberapa nilai kecil yang dibaca utuh | Tema gelap, nama pelapor |
+| Database (SQLDelight) | Banyak baris yang dicari, diurutkan, dan diubah sebagian | Daftar laporan, draf form |
+| Berkas | Data besar yang tidak dicari isinya | Foto bukti laporan (Modul 8) |
+
+Aturan yang saya pakai: kalau butuh `WHERE` atau `ORDER BY`, berarti database. Daftar laporan jelas butuh keduanya, jadi saya memilih SQLDelight. Alasannya, satu skema `.sq` bisa dipakai di Android, iOS, dan desktop sekaligus.
+
+### 2. Skema `.sq` dan Kode Buatan SQLDelight
+
+Tabel dan query saya tulis sebagai SQL biasa di `commonMain/sqldelight/id/ac/itera/laporkampus/db/`. Contoh dari `Laporan.sq`:
+
+```sql
+CREATE TABLE LaporanEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    judul TEXT NOT NULL,
+    deskripsi TEXT NOT NULL,
+    lokasi TEXT NOT NULL,
+    status TEXT NOT NULL,
+    catatan TEXT,
+    foto TEXT
+);
+
+semua:
+SELECT * FROM LaporanEntity ORDER BY id DESC;
+
+simpan:
+INSERT OR REPLACE INTO LaporanEntity(id, judul, deskripsi, lokasi, status, catatan, foto)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+```
+
+Dari file itu SQLDelight membuatkan data class `LaporanEntity`, kelas `LaporanQueries` (satu fungsi untuk tiap query), dan kelas `LaporKampusDb`. Saya tidak perlu menulis sendiri kode untuk membaca cursor. Yang menarik, kolom `id` menjadi `Long` dan kolom yang boleh `NULL` (seperti `catatan` dan `foto`) menjadi `String?`. Kalau ada salah ketik nama tabel atau kolom, build langsung gagal, jadi kesalahannya ketahuan sebelum aplikasi dipakai.
+
+Selain tabel laporan, saya membuat tabel `Draf` yang hanya berisi satu baris (`id` selalu 1) untuk menyimpan isi form yang belum terkirim.
+
+### 3. Driver Database per Platform
+
+Setiap platform membuka SQLite dengan cara berbeda, jadi saya memakai `expect`/`actual`:
+
+```kotlin
+// commonMain
+expect class DriverFactory {
+    fun createDriver(): SqlDriver
+}
+
+// androidMain — butuh Context
+actual class DriverFactory(private val context: Context) {
+    actual fun createDriver(): SqlDriver =
+        AndroidSqliteDriver(LaporKampusDb.Schema, context, "laporkampus.db")
+}
+
+// jvmMain (desktop) — memakai berkas supaya data bertahan setelah aplikasi ditutup
+actual class DriverFactory {
+    actual fun createDriver(): SqlDriver =
+        JdbcSqliteDriver("jdbc:sqlite:laporkampus.db", Properties(), LaporKampusDb.Schema)
+}
+```
+
+Database dibuat satu kali di `App.kt`, sama seperti `HttpClient` di pertemuan sebelumnya. Di Android, `DriverFactory` dibuat di `MainActivity` karena butuh `Context`, lalu dikirim ke `App`.
+
+### 4. Offline-first: Baca Lokal, Segarkan dari Server
+
+Inti perubahan pertemuan ini ada di `SumberLaporanOffline`:
+
+```kotlin
+fun pantauSemua(): Flow<List<Laporan>> =
+    db.laporanQueries.semua()
+        .asFlow()
+        .mapToList(Dispatchers.Default)
+        .map { daftar -> daftar.map { it.keLaporan() } }
+
+suspend fun segarkan() {
+    val dariServer = api.semua()          // bisa gagal
+    db.transaction {
+        db.laporanQueries.hapusSemua()
+        dariServer.forEach { dto ->
+            db.laporanQueries.simpan(
+                dto.id.toLong(), dto.judul, dto.deskripsi,
+                dto.lokasi, dto.status, dto.catatan, null
+            )
+        }
+    }
+}
+```
+
+Ada dua hal yang saya perhatikan. Pertama, urutannya: ambil dari server dulu, baru tulis ke database. Kalau jaringan gagal, exception terjadi sebelum database disentuh, jadi data lama tetap aman. Kalau urutannya dibalik, saat offline database malah jadi kosong. Kedua, hapus dan simpan dibungkus `transaction`, supaya semuanya berhasil atau tidak ada yang berubah sama sekali.
+
+Layar daftar sekarang membaca database lewat `Flow`, bukan langsung dari jaringan. Kalau penyegaran gagal, daftar tidak diganti pesan error, tetapi muncul banner kecil "Offline. Menampilkan data terakhir." dengan tombol **Coba lagi**. Jadi daftar terakhir selalu terlihat.
+
+### 5. Draf Form Tersimpan Otomatis
+
+Di `FormLaporanViewModel`, isi form disimpan ke tabel `Draf` setiap kali berubah, dengan `debounce(500)` supaya database tidak ditulis di setiap huruf. Saat form dibuka lagi, draf lama dibaca dan dikembalikan ke kolom isian. Draf baru dihapus setelah laporan benar-benar berhasil terkirim. Kalau pengiriman gagal (misalnya offline), isi form tetap ada dan drafnya tidak hilang.
+
+### 6. Hasil Pengujian
+
+Saya menguji alur offline di emulator Android dengan langkah berikut:
+
+1. Buka aplikasi saat server hidup, tunggu daftar laporan tampil.
+2. Nyalakan mode pesawat, lalu tutup dan buka lagi aplikasinya. Daftar terakhir tetap tampil, dengan banner offline di atasnya.
+3. Buka form, ketik judul dan lokasi, lalu tutup aplikasi dari daftar aplikasi terbaru. Saat form dibuka lagi, isinya dibaca dari tabel `Draf` dan dikembalikan ke kolom isian.
+4. Matikan mode pesawat dan tekan **Coba lagi**, daftar ikut diperbarui dari server.
+
+| Daftar saat mode pesawat |
+| --- |
+| ![Offline](screenshots/12_offline.png) |
+
+> Catatan: saat build Android sempat gagal di tahap dexing karena bug di Ktor 3.2.0 (`Space characters in SimpleName`). Saya perbarui Ktor ke 3.2.4 dan build berhasil.
 
 ---
 
