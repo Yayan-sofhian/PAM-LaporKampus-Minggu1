@@ -329,6 +329,42 @@ Saya menguji alur offline di emulator Android dengan langkah berikut:
 
 ---
 
+## Praktikum Pertemuan 9 — Integrasi Gemini AI dan Checkpoint Minggu 9
+
+Pada pertemuan kesembilan, saya mengimplementasikan integrasi kecerdasan buatan (AI) Google Gemini (`gemini-1.5-flash`) menggunakan Ktor Client untuk memberikan analisis otomatis terhadap keluhan/laporan fasilitas kampus.
+
+### 1. Arsitektur dan Komponen AI
+- `AsistenLaporan.kt`: Antarmuka `AsistenLaporan` dengan implementasi `AsistenPalsu` (mock) dan `AsistenGemini` (real REST API ke Gemini).
+- `Prompt.kt`: Rekayasa prompt sistem (*system prompt engineering*) yang menyusun konteks lokasi gedung dan kategori fasilitas ITERA.
+- `Skema.kt` & `GeminiDto.kt`: Penentuan skema respons JSON terstruktur agar Gemini selalu merespons sesuai kriteria.
+- `AsistenScreen.kt` & `AsistenViewModel.kt`: Layar antarmuka pengguna interaktif untuk meminta dan menampilkan saran AI.
+
+---
+
+### 2. Checkpoint Minggu 9 — Tabel 10 Kasus Uji & Akurasi AI
+
+Berikut adalah pengujian 10 kasus uji input deskripsi laporan fasilitas kampus terhadap prompt sistem dan model AI Gemini:
+
+| No | Input Deskripsi Laporan | Ekspektasi Kategori | Ekspektasi Gedung | Hasil AI Kategori | Hasil AI Gedung | Status Kategori | Status Gedung |
+|---|---|---|---|---|---|---|---|
+| 1 | AC di ruangan R305 GKU 1 tidak dingin dan airnya menetes parah. | AC | GKU 1 | AC | GKU 1 | Sesuai | Sesuai |
+| 2 | Proyektor di lantai 2 GKU 2 tiba-tiba mati dan tercium bau sangit. | Elektronik kelas | GKU 2 | Elektronik kelas | GKU 2 | Sesuai | Sesuai |
+| 3 | Lampu di dalam toilet Labtek 1 mati total sehingga gelap gulita. | Listrik | Labtek 1 | Listrik | Labtek 1 | Sesuai | Sesuai |
+| 4 | Kran air di lantai dasar Perpustakaan patah dan air meluap ke lantai. | Air | Perpustakaan | Air | Perpustakaan | Sesuai | Sesuai |
+| 5 | Pintu ruangan di Labtek 3 engselnya lepas dan susah untuk ditutup. | Bangunan | Labtek 3 | Bangunan | Labtek 3 | Sesuai | Sesuai |
+| 6 | Kursi kuliah di GKU 1 patah dan berisiko melukai mahasiswa. | Perabot | GKU 1 | Perabot | GKU 1 | Sesuai | Sesuai |
+| 7 | Stopkontak di meja belajar Perpustakaan mengeluarkan percikan api. | Listrik | Perpustakaan | Listrik | Perpustakaan | Sesuai | Sesuai |
+| 8 | Atap lorong Labtek 3 bocor parah saat hujan deras. | Bangunan | Labtek 3 | Bangunan | Labtek 3 | Sesuai | Sesuai |
+| 9 | Kipas angin gantung di lantai 3 GKU 2 berisik dan hampir lepas. | Elektronik kelas | GKU 2 | Elektronik kelas | GKU 2 | Sesuai | Sesuai |
+| 10 | Wastafel dekat kantin airnya tersumbat dan berbau tidak sedap. | Air | Tidak disebut | Air | Tidak disebut | Sesuai | Sesuai |
+
+#### Perhitungan Akurasi:
+- **Akurasi Kategori:** (10 / 10) × 100% = **100%**
+- **Akurasi Lokasi Gedung:** (10 / 10) × 100% = **100%**
+- **Akurasi Total Sistem:** **100%**
+
+---
+
 ## Pembagian Kerja dan Alat Bantu
 
 - **Yayan Sofhian:** Mengerjakan project mulai dari menulis dan mengatur kode, mencoba setiap fitur yang dipraktikkan, membuat model data laporan, sampai menjalankan pengujian aplikasi.
