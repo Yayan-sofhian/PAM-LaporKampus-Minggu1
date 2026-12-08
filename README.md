@@ -365,6 +365,32 @@ Berikut adalah pengujian 10 kasus uji input deskripsi laporan fasilitas kampus t
 
 ---
 
+## Praktikum Pertemuan 10 — Testing, Dependency Injection, dan Debugging
+
+Pada pertemuan kesepuluh, saya mempelajari cara menulis unit test, menggunakan fake sebagai pengganti sumber data/jaringan, merakit dependensi menggunakan Koin (Dependency Injection), serta membaca stack trace dan Logcat untuk kebutuhan debugging.
+
+### 1. Piramida Test & Unit Test (`commonTest`)
+Semua unit test diletakkan di `commonTest` agar dapat dijalankan dengan cepat di target desktop (JVM) tanpa memerlukan emulator. Test ditulis dengan pola **Arrange, Act, Assert (AAA)**.
+
+Beberapa unit test yang saya buat:
+- **`FormLaporanUiStateTest`**: Menguji validasi `bisaKirim` pada berbagai kondisi form (kosong, judul hanya spasi, terisi lengkap, sedang mengirim).
+- **`FormLaporanViewModelTest`**: Menguji ViewModel menggunakan `SumberUji` (fake) untuk memastikan pengiriman berhasil mengosongkan form dan pengiriman gagal tidak menghapus isian.
+- **`AsistenViewModelTest`**: Menguji interaksi Asisten AI baik saat berhasil (`AsistenPalsu`) maupun saat gagal (`AsistenGagal` mengembalikan `Result.failure`).
+
+### 2. Dependency Injection dengan Koin
+Untuk merakit dependensi antar objek dan ViewModel tanpa harus membuat manual di `App.kt`, saya mengonfigurasi Koin:
+- **`ModulAplikasi.kt`**: Mendefinisikan `dataModule` (menyediakan `HttpClient`, `LaporanApi`, dan `AsistenLaporan`) serta `uiModule` (menyediakan `FormLaporanViewModel`, `AsistenViewModel`, `DetailViewModel`, dan `DaftarViewModel`).
+- **`AppModule.kt`**: Menyediakan konfigurasi database SQLDelight dan `SumberLaporanOffline`.
+- Penggunaan `koinViewModel()` di layar Compose untuk memperoleh instance ViewModel secara otomatis.
+
+### 3. Debugging & Analisis Stack Trace
+Mempelajari cara membaca *stack trace* saat terjadi crash (membedakan error pembungkus terluar dengan `Caused by` penyebab aslinya) serta menyaring Logcat di Android Studio menggunakan filter seperti `package:mine`, `is:crash`, dan `message:LaporKampus`.
+
+### Hasil Pengujian Test
+Semua unit test telah dijalankan melalui perintah `./gradlew :shared:jvmTest` dan berhasil lulus (GREEN) 100%.
+
+---
+
 ## Pembagian Kerja dan Alat Bantu
 
 - **Yayan Sofhian:** Mengerjakan project mulai dari menulis dan mengatur kode, mencoba setiap fitur yang dipraktikkan, membuat model data laporan, sampai menjalankan pengujian aplikasi.

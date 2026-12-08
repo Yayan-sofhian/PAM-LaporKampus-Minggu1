@@ -58,6 +58,11 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.androidx.navigation.compose)
 
+            // Koin Dependency Injection
+            implementation(libs.koin.core)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
+
             // Modul 6: Ktor untuk memanggil REST API. Kode pemanggilnya sama di
             // commonMain; engine pembuka koneksi berbeda di tiap platform.
             implementation(libs.ktor.client.core)
@@ -79,6 +84,9 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.koin.test)
+            implementation(libs.compose.ui.test)
         }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.testRunner)

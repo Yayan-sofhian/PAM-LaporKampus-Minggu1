@@ -21,7 +21,7 @@ import org.example.laporkampus.model.StatusLaporan
 @OptIn(FlowPreview::class)
 class FormLaporanViewModel(
     private val sumber: Sumber<Laporan>,
-    private val q: DrafQueries
+    private val q: DrafQueries? = null
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FormLaporanUiState())
@@ -29,7 +29,7 @@ class FormLaporanViewModel(
 
     init {
         // Modul 7, Langkah 10: draf lama dibaca dan dikembalikan ke form.
-        q.ambilDraf().executeAsOneOrNull()?.let { d ->
+        q?.ambilDraf()?.executeAsOneOrNull()?.let { d ->
             _uiState.update {
                 it.copy(judul = d.judul, deskripsi = d.deskripsi, lokasi = d.lokasi)
             }
@@ -40,7 +40,7 @@ class FormLaporanViewModel(
         viewModelScope.launch {
             _uiState.debounce(500).collect { s ->
                 if (!s.terkirim) {
-                    q.simpanDraf(s.judul, s.deskripsi, s.lokasi)
+                    q?.simpanDraf(s.judul, s.deskripsi, s.lokasi)
                 }
             }
         }
@@ -71,7 +71,7 @@ class FormLaporanViewModel(
             _uiState.value = try {
                 sumber.kirim(s.keLaporan())
                 // Berhasil: draf dihapus, form dikosongkan, terkirim memicu kembali.
-                q.hapusDraf()
+                q?.hapusDraf()
                 FormLaporanUiState(pesan = "Laporan terkirim", terkirim = true)
             } catch (e: CancellationException) {
                 throw e
